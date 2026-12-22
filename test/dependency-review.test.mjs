@@ -21,7 +21,7 @@ test('dependency exposure review is narrow and fails closed on changed risk', ()
 			},
 		},
 	};
-	const now = Date.parse('2026-10-28T00:00:00Z');
+	const now = Date.parse('2026-12-22T00:00:00Z');
 	assert.equal(reviewDependencies(report, lock, pkg, now).roots[0].scope, 'tooling');
 	assert.throws(() =>
 		reviewDependencies(report, lock, { ...pkg, dependencies: { tmp: '0.2.4' } }, now),
@@ -52,7 +52,36 @@ test('dependency exposure review is narrow and fails closed on changed risk', ()
 	assert.throws(() =>
 		reviewDependencies({ ...report, error: { code: 'network' } }, lock, pkg, now),
 	);
-	assert.throws(() => reviewDependencies(report, lock, pkg, Date.parse('2026-11-28')));
+	assert.throws(() => reviewDependencies(report, lock, pkg, Date.parse('2027-01-01')));
+});
+
+test('both nested UUID copies must match the reviewed versions and development scope', () => {
+	const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
+	const nodes = ['community', 'classic'].map(
+		(name) => `node_modules/@langchain/${name}/node_modules/uuid`,
+	);
+	const lock = {
+		packages: Object.fromEntries(nodes.map((path) => [path, { version: '10.0.0', dev: true }])),
+	};
+	const uuid = {
+		name: 'uuid',
+		nodes,
+		via: [{ url: 'https://github.com/advisories/GHSA-w5hq-g745-h8pq', severity: 'moderate' }],
+	};
+	const report = {
+		auditReportVersion: 2,
+		metadata: { vulnerabilities: { total: 1 } },
+		vulnerabilities: { uuid },
+	};
+	const review = () => reviewDependencies(report, lock, pkg, Date.parse('2026-12-22'));
+	assert.equal(review().roots.length, 2);
+	lock.packages[nodes[0]].dev = false;
+	assert.throws(review, /runtime exposure/);
+	lock.packages[nodes[0]].dev = true;
+	lock.packages[nodes[1]].version = '9.0.0';
+	assert.throws(review, /version/);
+	nodes.push('node_modules/uuid');
+	assert.throws(review, /paths/);
 });
 
 test('a failed audit cannot leave a previous successful review receipt', () => {

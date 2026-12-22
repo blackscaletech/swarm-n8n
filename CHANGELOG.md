@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 (2026-12-22)
+
+Installation now starts in n8n's Nodes panel with the verified Swarm node.
+Manual npm installation remains available for self-hosted instances.
+Updated the development toolchain and the pinned n8n acceptance host. No
+changes to workflow behavior, credential permissions or the 31 actions.
+
 ## 0.2.0 (2026-11-18)
 
 New nodes use version 2 with Return All and a conditional total Limit. Pagination

@@ -1,7 +1,7 @@
 # Dependency Exposure Review
 
-Updated November 18, 2026 for version 0.2.0 and the pinned n8n 2.48.5
-acceptance host, following the October review. This is not a security
+Updated December 22, 2026 for version 0.2.1 and the pinned n8n 2.50.18
+acceptance host. This is not a security
 certification of n8n itself. Official CLI/scanner releases and the matching
 workflow peer are updated without dependency overrides or scanner suppressions.
 
@@ -29,21 +29,19 @@ The full development audit remains available through `npm run audit:dependencies
 Affected parent entries often repeat the same root advisory; the count is not a
 count of confirmed vulnerabilities in the Swarm node.
 
-| Flagged root        | Audited copy and relevance                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `glob` 11.1.0 | Official CLI cleanup dependency. Its abort behavior remains unpatched upstream in this dependency range. It is used only on the reviewed local source tree during development/release, never by the node or with workflow input. The release workflow also has a job timeout. |
-| `minimatch` 10.2.6 | Official CLI/linting dependency. The advisory requires an attacker-controlled glob pattern; workflow data never reaches this tooling. Release tooling runs only against reviewed source and repository-controlled patterns, not arbitrary submitted projects. Not bundled or imported by the node. |
-| `tmp` 0.2.4         | Official scanner dependency. Its observed temporary-directory call uses static options, without untrusted prefix/postfix/directory input. Still an unpatched tooling finding.                                                                                                                                                                                                                                                                                |
-| `uuid` 10.0.0       | CLI/LangChain dependency, not added by this node. The qualified host's workflow peer uses 11.1.1. Swarm does not call UUID buffer APIs.                                                                                                                                                                                                                                                                                                                      |
-| `qs` 6.16.0 | Present in tooling and the qualified host HTTP helper. Two earlier advisories no longer apply to this copy; the remaining comma-array serializer advisory is retained. Swarm constructs scalar-only query parameters and exposes no serializer options. Other host uses are not cleared. |
-| `stream-json` 1.9.1 | Present in tooling and host execution-data parsing. Swarm's HTTP JSON path uses Axios, not stream-json. Host persistence/readback remains a host-level concern; absence from our tarball does not prove the host unaffected.                                                                                                                                                                                                                                 |
-| `zod` 3.25.76       | Present in tooling and host validation. Native schema checks cover all 31 Swarm actions and 102 arguments: scalars and custom JSON validators, with no per-element array validators. Scalars reject an array with one issue; the JSON validator does not validate each element. Swarm then enforces its collection limits before mapping. This excludes the reported array-error amplification path for those tool arguments, not every n8n validation path. |
+Review inputs are limited to the tagged repository, its packaged files and
+the locked tooling. Do not run the release job against unreviewed sources.
+The reviewed lock uses cross-spawn 7.1.2. The remaining advisory roots are:
 
-Relevant primary sources: [n8n verification requirements](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines.md),
-[Zod advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5),
-[tmp advisory](https://github.com/advisories/GHSA-ph9p-34f9-6g65).
-The refreshed review also covers the [glob abort advisory](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)
-and [minimatch pattern advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+| Package | Exposure in this release |
+| --- | --- |
+| css-what 7.0.0 | The official lint plugins use css-select for icon contrast. Our checked-in SVG has no embedded CSS selectors. No workflow supplies icons, selectors or a CSS output destination to the linter. See [parsing](https://github.com/advisories/GHSA-2xp8-p559-r942), [serialization](https://github.com/advisories/GHSA-9j36-46c5-8qff) and [delimiters](https://github.com/advisories/GHSA-4x64-245j-54h4). |
+| glob 11.1.0 | CLI cleanup is limited to the reviewed tree. The job has an independent time limit and does not depend on [abort behavior](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) for isolation. |
+| minimatch 10.2.6 | Tooling uses fixed build and lint patterns, not workflow data. No authorization decision relies on [escaping](https://github.com/advisories/GHSA-c859-jr93-m5j4) or [matching arbitrary patterns](https://github.com/advisories/GHSA-g3hv-75wg-m249). |
+| semver 7.7.3 | CLI dependencies pin @n8n/utils 2.7.1. Only reviewed version strings reach development [range parsing](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). The qualified workflow peer resolves its own semver 7.8.6. |
+| tmp 0.2.4 | The official scanner pins this version. Its call to tmp.dirSync passes only a constant cleanup option, not a [prefix or postfix](https://github.com/advisories/GHSA-ph9p-34f9-6g65). This high severity advisory remains in the scanner. |
+| uuid 10.0.0 | Two development copies below LangChain classic and community. No Swarm node code calls UUID [buffer APIs](https://github.com/advisories/GHSA-w5hq-g745-h8pq). The workflow peer resolves uuid 11.1.1. |
+
 Exact advisory IDs, versions, paths and severities are retained in the unfiltered
 local npm audit report. Counts can change with the advisory feed.
 
@@ -55,11 +53,11 @@ source/package checks and provenance requirements remain mandatory and unchanged
 No vulnerable package was renamed, overridden, forked or hidden from the audit.
 
 The owner-approved `npm run review:dependencies` gate retains the unfiltered
-audit and visibly reports the reviewed findings. Its seven root-package reviews
+audit and visibly reports the reviewed findings. Its six root-package reviews
 are bound to exact versions, installation paths, advisory IDs and severities,
 the qualified toolchain and the no-added-runtime-dependencies boundary. New or
 changed findings, incomplete reports and an expired review block release.
-This review expires November 27, 2026; rerun it on the exact release source.
+This review expires December 31, 2026; rerun it on the exact release source.
 `npm run audit:dependencies` remains unchanged and currently exits nonzero.
 
 Publication and submission remain subject to final owner approval. Review

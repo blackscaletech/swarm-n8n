@@ -14,7 +14,7 @@ assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 const exportPath = `${root}/blackscaletech-n8n-nodes-swarm-${pkg.version}.tgz`;
 for (const path of [exportPath, `${exportPath}.sha256`]) rmSync(path, { force: true });
 const image =
-	'docker.n8n.io/n8nio/n8n@sha256:c0ea1246a81a34ce8e2b3cfb1f718b97de64b0a1b3747ad24d6d431826bb71ad';
+	'docker.n8n.io/n8nio/n8n@sha256:8b7d7c8410d6473c196a18ee51e76e90262b1f5f44362d08ef3980552d75d969';
 mkdirSync(`${root}/.local`, { recursive: true });
 const dir = mkdtempSync(`${root}/.local/acceptance-`);
 const network = `swarm-n8n-${process.pid}`,

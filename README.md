@@ -134,7 +134,7 @@ with the original Request Key. Do not put automatic retries around changed input
 
 Use the Node.js version in `.node-version` (24.22.1) and npm 11.19.1 for development.
 n8n 2.48.5 or later is required for this release. Qualification uses the pinned
-n8n 2.48.5 host and its matching `n8n-workflow` 2.48.3 peer, including HTTP
+n8n 2.50.18 host and its matching `n8n-workflow` 2.50.14 peer, including HTTP
 response-byte limits. Keep self-hosted n8n security updates current.
 
 ```sh

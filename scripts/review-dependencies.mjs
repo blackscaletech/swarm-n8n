@@ -5,16 +5,22 @@ import { fileURLToPath } from 'node:url';
 
 // Scoped development exposure review. These versions are not claimed to be patched.
 const reviewed = {
-	glob: ['11.1.0', 'node_modules/glob', 'moderate', 'tooling', ['GHSA-3g3m-2fjr-6pw4']],
-	minimatch: ['10.2.6', 'node_modules/minimatch', 'moderate', 'tooling', ['GHSA-g3hv-75wg-m249']],
-	qs: ['6.16.0', 'node_modules/qs', 'moderate', 'tooling-and-host', ['GHSA-6pq8-jhm2-2vcw']],
-	'stream-json': [
-		'1.9.1',
-		'node_modules/stream-json',
+	'css-what': [
+		'7.0.0',
+		'node_modules/css-what',
 		'moderate',
-		'tooling-and-host',
-		['GHSA-528h-pc64-c93x', 'GHSA-hqr4-qq8f-hg3x', 'GHSA-mjw6-4jj6-33hc'],
+		'tooling',
+		['GHSA-4x64-245j-54h4', 'GHSA-2xp8-p559-r942', 'GHSA-9j36-46c5-8qff'],
 	],
+	glob: ['11.1.0', 'node_modules/glob', 'moderate', 'tooling', ['GHSA-3g3m-2fjr-6pw4']],
+	minimatch: [
+		'10.2.6',
+		'node_modules/minimatch',
+		'moderate',
+		'tooling',
+		['GHSA-g3hv-75wg-m249', 'GHSA-c859-jr93-m5j4'],
+	],
+	semver: ['7.7.3', 'node_modules/semver', 'moderate', 'tooling', ['GHSA-rfgr-cjwv-66j6']],
 	tmp: [
 		'0.2.4',
 		'node_modules/@n8n/scan-community-package/node_modules/tmp',
@@ -22,15 +28,23 @@ const reviewed = {
 		'tooling',
 		['GHSA-ph9p-34f9-6g65'],
 	],
-	uuid: ['10.0.0', 'node_modules/uuid', 'moderate', 'tooling', ['GHSA-w5hq-g745-h8pq']],
-	zod: ['3.25.76', 'node_modules/zod', 'high', 'tooling-and-host', ['GHSA-mrhx-c7xc-m3w5']],
+	uuid: [
+		'10.0.0',
+		[
+			'node_modules/@langchain/classic/node_modules/uuid',
+			'node_modules/@langchain/community/node_modules/uuid',
+		],
+		'moderate',
+		'tooling',
+		['GHSA-w5hq-g745-h8pq'],
+	],
 };
 const reviewedTools = {
-	'@n8n/node-cli': '0.57.4',
-	'@n8n/scan-community-package': '0.44.0',
-	'n8n-workflow': '2.48.3',
+	'@n8n/node-cli': '1.7.3',
+	'@n8n/scan-community-package': '1.8.0',
+	'n8n-workflow': '2.50.14',
 };
-const reviewUntil = '2026-11-27T23:59:59Z';
+const reviewUntil = '2026-12-31T23:59:59Z';
 
 export function reviewDependencies(report, lock, pkg, now = Date.now()) {
 	assert(
@@ -61,17 +75,25 @@ export function reviewDependencies(report, lock, pkg, now = Date.now()) {
 		if (!direct.length) continue;
 		const policy = reviewed[finding.name];
 		assert(policy, `Unreviewed advisory package: ${finding.name}`);
-		const [version, path, severity, scope, ids] = policy;
-		assert.deepEqual(finding.nodes, [path], `Review changed dependency paths: ${finding.name}`);
-		assert.equal(lock.packages[path]?.version, version, `Review changed ${finding.name} version`);
-		assert.equal(lock.packages[path]?.dev, true, `Review runtime exposure: ${finding.name}`);
+		const [version, paths, severity, scope, ids] = policy;
+		const expected = [paths].flat();
+		assert.deepEqual(
+			[...finding.nodes].sort(),
+			expected,
+			`Review changed dependency paths: ${finding.name}`,
+		);
+		for (const path of expected) {
+			assert.equal(lock.packages[path]?.version, version, `Review changed ${finding.name} version`);
+			assert.equal(lock.packages[path]?.dev, true, `Review runtime exposure: ${finding.name}`);
+		}
 		for (const advisory of direct) {
 			const id = /^https:\/\/github\.com\/advisories\/(GHSA-[a-z0-9-]+)$/.exec(advisory.url)?.[1];
 			assert(
 				ids.includes(id) && advisory.severity === severity,
 				`Unreviewed advisory or severity: ${advisory.url}`,
 			);
-			roots.push({ package: finding.name, version, path, id, severity, scope });
+			for (const path of expected)
+				roots.push({ package: finding.name, version, path, id, severity, scope });
 		}
 	}
 	function hasReviewedRoot(name, seen = new Set()) {
