@@ -1,18 +1,24 @@
 # Swarm for n8n
 
-Use [Swarm](https://swarm.services) knowledge and work in n8n workflows and AI agents.
-Retrieve context for a support case, save a sourced report, record feedback, or
-keep a project conversation up to date.
+Use the [verified Swarm node](https://n8n.io/integrations/swarm/) to search your
+[Swarm](https://swarm.services) Spaces, save reports and update Tasks from n8n
+workflows and AI agents.
 
 ## Installation
 
-In a supported self-hosted n8n instance, open **Settings > Community nodes** and
-install `@blackscaletech/n8n-nodes-swarm`. n8n verification has not been granted;
-n8n Cloud availability depends on that approval.
+On n8n Cloud or a supported self-hosted instance, install Swarm from the **Nodes** panel:
 
-The repository is `swarm-n8n`. The npm package is
-`@blackscaletech/n8n-nodes-swarm` because n8n requires the `n8n-nodes-` prefix.
-The node's display name is **Swarm**.
+1. Open a workflow and click **+** to open **Nodes**.
+2. Search for **Swarm** and select the verified node under **More from the community**.
+3. Choose **Install** if needed. Anyone on the instance can then add Swarm to a workflow.
+
+If you don't see Swarm or can't install it, ask an instance owner or admin to
+[enable verified community nodes and install Swarm](https://docs.n8n.io/integrations/community-nodes/installation-and-management/install-verified-community-nodes/).
+
+**Self-hosted fallback:** In **Instance settings > Community nodes**, choose
+**Install** and enter the npm package name
+[`@blackscaletech/n8n-nodes-swarm`](https://www.npmjs.com/package/@blackscaletech/n8n-nodes-swarm).
+You don't need npm on n8n Cloud.
 
 ## Actions
 
@@ -33,15 +39,20 @@ the question or content. Use separate read-only tools and write-enabled tools.
 
 ## Credentials
 
-1. Sign in to [Swarm Connect](https://swarm.services/connect).
-2. Create a connection restricted to the Spaces and capabilities your workflow needs.
-3. Add a **Swarm API** credential in n8n. Enter its access token in the password field.
-4. Test the credential. The test reads one authorized Space; it does not create data.
-5. Leave **Allow Writes** off for retrieval workflows. Enable it only for deliberate
-   create/update actions and grant the corresponding permissions in Swarm.
+1. Open [Swarm Connect](https://app.swarm.services/connect?intent=universal).
+   Give the connection a name and choose **Configure manually**.
+2. Use **Add access** to select only the Spaces your workflow needs. Choose
+   **Get connection details**, then **API example and details** to find the access token.
+3. In n8n, add a **Swarm API** credential and paste the access token into **Access Token**.
+4. Test the credential, then run **Space > List** to check which Spaces are available.
+   Neither step changes data.
+5. For retrieval, grant **Read** and leave **Allow Writes** off. To create or
+   update records, grant **Read and work** in the target Space and enable
+   **Allow Writes** in the credential.
 
-Use a Universal Connection access token for these REST actions. Swarm's MCP OAuth
-tokens are scoped to MCP and cannot authenticate this node.
+Use only the Universal Connection access token, not the full connection details
+or an MCP OAuth token. This node does not renew tokens automatically. If you
+replace a token in Swarm, update the credential in n8n and test it again.
 
 Swarm enforces the token's current permissions on every request. The write switch
 can restrict a token further; it cannot grant permission. Revoke the connection
@@ -54,10 +65,10 @@ Space content: restrict execution history, sharing and retention appropriately.
 
 ## Example Workflows
 
-- Import [`prepare-brief.json`](examples/prepare-brief.json), select a credential
+- Import [`prepare-brief.json`](https://github.com/blackscaletech/swarm-n8n/blob/main/examples/prepare-brief.json), select a credential
   and a Space, then set the support question. The context pack returns bounded
   evidence for the next step in your workflow.
-- Import [`save-report.json`](examples/save-report.json), select a write-enabled
+- Import [`save-report.json`](https://github.com/blackscaletech/swarm-n8n/blob/main/examples/save-report.json), select a write-enabled
   credential, and supply a Space ID, report and unique business event ID. It
   saves the report as an Artifact and posts a short conversation update.
 
@@ -67,8 +78,9 @@ a background session, claim Runs or act as a Run executor.
 
 ## Controls And Limits
 
-- Requests go only to `https://api.swarm.services`, with TLS verification and
-  redirects disabled. There is no custom host, URL or arbitrary HTTP operation.
+- Requests go only to `https://api.swarm.services`. The node verifies TLS
+  certificates and does not follow redirects. There is no custom host, URL or
+  arbitrary HTTP operation.
 - New nodes use version 2. Lists offer **Return All** or a total **Limit**,
   default 50. Cursors are followed internally, one request at a time, in pages
   of at most 100 records. Results are individual n8n items. Return All fails
@@ -160,13 +172,13 @@ external runtime dependencies and uses the host's `n8n-workflow` peer API.
 Manage host security updates separately.
 The native acceptance test verifies the real n8n installer adds no dependency
 modules and checks the AI-tool validators. See the
-[dependency exposure review](docs/dependency-exposure.md) for the distinction
+[dependency exposure review](https://github.com/blackscaletech/swarm-n8n/blob/main/docs/dependency-exposure.md) for the distinction
 between tooling findings and host concerns. Official n8n checks and provenance
 requirements are unchanged.
 
 See [Swarm's guide](https://swarm.services/guide) and
 [API reference](https://swarm.services/guide/api). Release preparation is in
-[`docs/releasing.md`](docs/releasing.md).
+[`docs/releasing.md`](https://github.com/blackscaletech/swarm-n8n/blob/main/docs/releasing.md).
 
 ## License
 
